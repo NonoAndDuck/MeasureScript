@@ -1,0 +1,117 @@
+import scpi
+import time
+import numpy as np
+import matplotlib.pyplot as plt
+import serial
+import math
+from scipy.optimize import curve_fit
+import LibScope
+    
+def sine_func(x, A, B, C, D):
+    return A * np.sin(B*x + C) + D
+
+if __name__ == "__main__":
+    print("Hello World !")
+    tek = LibScope.Scope("10.228.134.50", 4000)
+    instek = LibScope.FuncGen()
+    instek.SetFrequency("5KHZ")
+    instek.TurnOn()
+    
+    print("Start Frequency [Hz] ?")
+    Fstart = int(input())
+    print("End Frequency [Hz] ?")
+    Fend = int(input())
+    print("Nbr of points ?")
+    nbr = int(input())
+    resultsimple = np.array([0,0])
+    resulttime = np.array([0,0])
+    resultfitted = np.array([0,0])
+    resultphase1 = np.array([0,0])
+    resultphase2 = np.array([0,0])
+    resultphase3 = np.array([0,0])
+    tek.Clear()
+    #tek.instr.s.recv(1024)
+    tek.SetTrigger(1, "0E1")
+    tek.SetCHScale(1, "1E0")
+    tek.SetCHScale(2, "1E0")
+    currentch1scale = 1.5
+    currentch2scale = 1.5
+    tek.SetCHPosition(1, "0")
+    tek.SetCHPosition(2, "0")
+    tek.SetCHOffset(1, "0")
+    tek.SetCHOffset(2, "0")
+    tek.SetRecordLength(100000)
+    # Use np.geomspace(Fstart,Fstop, nbr, endpoint=True)
+    # Or range(Fstart, Fend+1, int(((Fend-Fstart)/nbr)))
+    # should replace range with np.linspace
+    for f in range(Fstart, Fend+1, int(((Fend-Fstart)/nbr))): 
+        instek.SetFrequency(str(f))
+        timeToStabilise = 1 #Todo calculate it from f
+        time.sleep(timeToStabilise)
+        tek.SetHorizontalScale("{:e}".format(((1/f)/2)))
+        tek.SetNumberOfSequence(50)
+        tek.MeasureSingle()
+        ch1,ch1time = tek.GetMeasure(1)
+        ch2,ch2time = tek.GetMeasure(2)
+        
+        currentch1scalemem = currentch1scale
+        currentch2scalemem = currentch2scale
+        ch1height = np.ptp(ch1)
+        ch2height = np.ptp(ch2)
+        currentch1scale = ch1height/8
+        currentch2scale = ch2height/8
+        if currentch1scale != currentch1scalemem or currentch2scale != currentch2scalemem:
+            #redo measure with better precision
+            tek.SetCHScale(1,"{:e}".format(currentch1scale)) 
+            tek.SetCHScale(2,"{:e}".format(currentch2scale)) 
+            tek.SetNumberOfSequence(50)
+            tek.MeasureSingle()
+            ch1,ch1time = tek.GetMeasure(1)
+            ch2,ch2time = tek.GetMeasure(2)
+        
+        resulttime = np.append(resulttime, f)
+
+        # Amplitude Simple
+        ptpch1 = np.ptp(ch1)
+        ptpch2 = np.ptp(ch2)
+        gainnotlog = ptpch2/ptpch1
+        gain = 20 * math.log(ptpch2/ptpch1, 10)
+        print("Measured gain : "+str(gainnotlog)+" at "+str(f))
+        resultsimple = np.append(resultsimple, gain)
+        
+        #Complex shit
+        SampleRate = float(tek.GetSampleRate())
+        Np = (1/f)*SampleRate # from https://www.f-legrand.fr/scidoc/docmml/sciphys/caneurosmart/pybode/pybode.html
+        N = len(ch1)
+        d = int(Np/4)
+        z = ch2[d:N]*(ch1[d:N]-1j*ch1[0:(N-d)])
+        Z = z.mean()
+        phi = np.angle(Z)
+        resultphase2 = np.append(resultphase2, phi)
+
+        # Fitted
+        # From https://www.geeksforgeeks.org/data-analysis/fitting-a-sine-curve-to-data-with-pylab-and-numpy/
+        initial_guess = [0, f*2*np.pi, 0, 0]
+        params, covar = curve_fit(sine_func, ch1time, ch1, p0=initial_guess) 
+        A_fit, B_fit, C_fit, D_fit = params
+        ch1fit = sine_func(ch1time, A_fit, B_fit, C_fit, D_fit)
+        params2, covar2 = curve_fit(sine_func, ch2time, ch2, p0=initial_guess) 
+        A_fit2, B_fit2, C_fit2, D_fit2 = params2
+        ch2fit = sine_func(ch2time, A_fit2, B_fit2, C_fit2, D_fit2)
+        phasech1 = -(C_fit/(2*np.pi))
+        phasech2 = -(C_fit2/(2*np.pi))
+        delaphi = C_fit-C_fit2
+        gainnotlogfitted = math.fabs(A_fit2)/math.fabs(A_fit)
+        gainfitted = 20 * math.log(gainnotlogfitted, 10)
+        resultfitted = np.append(resultfitted, gainfitted)
+        resultphase1 = np.append(resultphase1, phi)
+
+        #From https://stackoverflow.com/a/46037741
+        deltaphi = np.acos((np.dot(ch1, ch2))/(np.linalg.norm(ch1)*np.linalg.norm(ch2)))
+        resultphase3 = np.append(resultphase3, deltaphi)
+    print("Finished with success")
+    instek.TurnOff()
+    out = np.block([resulttime[:, np.newaxis],resultsimple[:, np.newaxis],resultfitted[:, np.newaxis],resultphase1[:, np.newaxis],resultphase2[:, np.newaxis],resultphase3[:, np.newaxis]]) # From https://numpy.org/numpy-tutorials/save-load-arrays/
+    np.savetxt("output.csv", X=out, header="freq, simple, fitted, p1, p2, p3", delimiter=",")
+    tek.instr.close()
+    instek.port.close()
