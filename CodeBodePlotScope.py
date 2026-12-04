@@ -69,6 +69,7 @@ if __name__ == "__main__":
     tek.SetCHOffset(1, "0")
     tek.SetCHOffset(2, "0")
     tek.SetRecordLength(100000)
+    tek.SetHighResMode()
     instek.SetFrequency(str(Fstart))
     instek.TurnOn()
     currentPt = 0
@@ -103,7 +104,7 @@ if __name__ == "__main__":
         ptpch2 = np.ptp(ch2)
         gainnotlog = ptpch2/ptpch1
         gain = 20 * math.log(ptpch2/ptpch1, 10)
-        print("Measured gain : "+str(gainnotlog)+" at "+str(realFreq) + "Point "+str(currentPt)+"/"+str(nbr))
+        print("Measured gain : "+str(gainnotlog)+" at "+str(realFreq) + " Point "+str(currentPt)+"/"+str(nbr))
         resultsimple = np.append(resultsimple, gain)
         resultsimpleVV = np.append(resultsimpleVV, gainnotlog)
         resultch1ptp = np.append(resultch1ptp, ptpch1)

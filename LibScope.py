@@ -137,3 +137,5 @@ class Scope:
         time = np.linspace(1, 100000, 100000)
         time = x_zero + x_incr * (time - 1)
         return data, time#,y_unit
+    def SetHighResMode(self):
+        self.instr.write("ACQ:MOD HIR") # Set to high res mode
