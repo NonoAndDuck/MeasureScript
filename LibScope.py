@@ -7,8 +7,8 @@ import math
 from scipy.optimize import curve_fit
 
 class FuncGen:
-    def __init__(self):
-        self.port = serial.Serial('/dev/ttyACM0', 192000, timeout=1, parity=serial.PARITY_NONE, rtscts=0)
+    def __init__(self, port):
+        self.port = serial.Serial(port, 192000, timeout=1, parity=serial.PARITY_NONE, rtscts=0)
         print("Initiated Generator : "+self.query("*IDN?"))
         print(self.query("SYST:VERSION?"))
         self.write("SOUR1:APPLy:SINusoid 1KHZ")

@@ -12,8 +12,14 @@ def sine_func(x, A, B, C, D):
 
 if __name__ == "__main__":
     print("Hello World !")
-    tek = LibScope.Scope("10.228.134.50", 4000)
-    instek = LibScope.FuncGen()
+    print("Scope ip ?")
+    scopeIP = input()
+    print("Scope port ? (likely 4000)")
+    scopePort = int(input())
+    tek = LibScope.Scope(scopeIP, scopePort)
+    print("Func Gen port ? (likely /dev/ttyACM0)")
+    genPort = input()
+    instek = LibScope.FuncGen(genPort)
     instek.SetFrequency("5KHZ")
     instek.TurnOn()
     
@@ -23,6 +29,15 @@ if __name__ == "__main__":
     Fend = int(input())
     print("Nbr of points ?")
     nbr = int(input())
+    print("CH1 scale guess ? (in scientific format 1E-3)")
+    firstch1scale = input()
+    print("CH2 scale guess ? (in scientific format 1E-3)")
+    firstch2scale = input()
+    print("log or lin ? case sensitive")
+    rangetype = input()
+    measureRange = range(Fstart, Fend+1, int(((Fend-Fstart)/nbr)))
+    if rangetype == 'log':
+        measureRange = np.geomspace(Fstart,Fend, nbr, endpoint=True)
     resultsimple = np.array([0,0])
     resulttime = np.array([0,0])
     resultfitted = np.array([0,0])
@@ -32,8 +47,8 @@ if __name__ == "__main__":
     tek.Clear()
     #tek.instr.s.recv(1024)
     tek.SetTrigger(1, "0E1")
-    tek.SetCHScale(1, "1E0")
-    tek.SetCHScale(2, "1E0")
+    tek.SetCHScale(1, firstch1scale)
+    tek.SetCHScale(2, firstch2scale)
     currentch1scale = 1.5
     currentch2scale = 1.5
     tek.SetCHPosition(1, "0")
@@ -41,10 +56,10 @@ if __name__ == "__main__":
     tek.SetCHOffset(1, "0")
     tek.SetCHOffset(2, "0")
     tek.SetRecordLength(100000)
-    # Use np.geomspace(Fstart,Fstop, nbr, endpoint=True)
+    # Use np.geomspace(Fstart,Fend, nbr, endpoint=True)
     # Or range(Fstart, Fend+1, int(((Fend-Fstart)/nbr)))
     # should replace range with np.linspace
-    for f in range(Fstart, Fend+1, int(((Fend-Fstart)/nbr))): 
+    for f in measureRange: 
         instek.SetFrequency(str(f))
         timeToStabilise = 1 #Todo calculate it from f
         time.sleep(timeToStabilise)
