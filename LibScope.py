@@ -14,7 +14,6 @@ class FuncGen:
         self.write("SOUR1:APPLy:SINusoid 1KHZ")
         self.write("SOUR1:VOLTage:UNIT VPP")
         self.write("SOUR1:DCOffset 0V")
-        self.write("SOUR1:AMPlitude MAX") # should be like 10vpp
         self.write("SOUR1:FREQuency 1KHZ")
         self.write("OUTP1:LOAD INF") # DEF is 50Ohm, INF is High Z
     def write(self, data):
@@ -26,16 +25,14 @@ class FuncGen:
         return self.read()
     def TurnOn(self):
         self.write("OUTP1 ON")
-        self.write("OUTP1 on")
-        self.write("OUTP1 ON")
-        self.write("OUTP1 on")
     def TurnOff(self):
         self.write("OUTP1 OFF")
-        self.write("OUTP1 off")
-        self.write("OUTP1 OFF")
-        self.write("OUTP1 off")
     def SetFrequency(self, freq):
         self.write("SOURCE1:FREQUENCY "+freq)
+    def SetAmplitude(self, amplitude):
+        self.write("SOUR1:AMPlitude "+amplitude)
+    def GetFrequency(self):
+        return self.query("SOUR1:FREQuency?")
     def Close(self):
         self.port.close()
 class Scope:
