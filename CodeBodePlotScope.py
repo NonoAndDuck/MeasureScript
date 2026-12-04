@@ -75,9 +75,9 @@ if __name__ == "__main__":
     for f in measureRange: 
         currentPt += 1
         instek.SetFrequency(str(f))
-        realFreq = float(instek.GetFrequency())
         timeToStabilise = 1 #Todo calculate it from f
         time.sleep(timeToStabilise)
+        realFreq = float(instek.GetFrequency())
         tek.SetHorizontalScale("{:e}".format(((1/f)/2)))
         tek.SetNumberOfSequence(1)
         tek.MeasureSingle()
@@ -150,7 +150,7 @@ if __name__ == "__main__":
         resultphase3 = np.append(resultphase3, deltaphi)
     print("Finished with success")
     instek.TurnOff()
-    out = np.block([resulttime[:, np.newaxis],resultsimple[:, np.newaxis],resultsimpleVV[:, np.newaxis],resultfitted[:, np.newaxis],resultfittedVV[:, np.newaxis],resultphase1[:, np.newaxis],resultphase2[:, np.newaxis],resultphase3[:, np.newaxis]],resultch1ptp[:, np.newaxis]],resultch2ptp[:, np.newaxis]],resultch1A[:, np.newaxis]],resultch1B[:, np.newaxis]],resultch1C[:, np.newaxis]],resultch1D[:, np.newaxis]],resultch2A[:, np.newaxis]],resultch2B[:, np.newaxis]],resultch2C[:, np.newaxis]],resultch2D[:, np.newaxis]]) # From https://numpy.org/numpy-tutorials/save-load-arrays/
+    out = np.block([resulttime[:, np.newaxis],resultsimple[:, np.newaxis],resultsimpleVV[:, np.newaxis],resultfitted[:, np.newaxis],resultfittedVV[:, np.newaxis],resultphase1[:, np.newaxis],resultphase2[:, np.newaxis],resultphase3[:, np.newaxis],resultch1ptp[:, np.newaxis],resultch2ptp[:, np.newaxis],resultch1A[:, np.newaxis],resultch1B[:, np.newaxis],resultch1C[:, np.newaxis],resultch1D[:, np.newaxis],resultch2A[:, np.newaxis],resultch2B[:, np.newaxis],resultch2C[:, np.newaxis],resultch2D[:, np.newaxis]]) # From https://numpy.org/numpy-tutorials/save-load-arrays/
     np.savetxt("output.csv", X=out, header="freq, simple, fitted, p1, p2, p3", delimiter=",")
     tek.instr.close()
     instek.port.close()

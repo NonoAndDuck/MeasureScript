@@ -11,10 +11,13 @@ class FuncGen:
         self.port = serial.Serial(port, 192000, timeout=1, parity=serial.PARITY_NONE, rtscts=0)
         print("Initiated Generator : "+self.query("*IDN?"))
         print(self.query("SYST:VERSION?"))
+        time.sleep(1) # Add sleep cuz generator seems to struggle with things going too fast
         self.write("SOUR1:APPLy:SINusoid 1KHZ")
         self.write("SOUR1:VOLTage:UNIT VPP")
+        time.sleep(1)
         self.write("SOUR1:DCOffset 0V")
         self.write("SOUR1:FREQuency 1KHZ")
+        time.sleep(1)
         self.write("OUTP1:LOAD INF") # DEF is 50Ohm, INF is High Z
     def write(self, data):
         self.port.write(str.encode(data + "\n"))
@@ -22,7 +25,10 @@ class FuncGen:
         return self.port.read(512).decode('utf-8')
     def query(self, data):
         self.write(data)
-        return self.read()
+        readData = self.read()
+        while readData == '':
+            readData = self.read()
+        return readData
     def TurnOn(self):
         self.write("OUTP1 ON")
     def TurnOff(self):
