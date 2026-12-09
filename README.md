@@ -13,7 +13,7 @@ The output to the scope's CH2
 &emsp;Get it from the generator to make sure\
 &emsp;Does 1 measure\
 &emsp;Ajust the scale of each channel from the measure\
-&emsp;Does 50 measure in High res mode\
+&emsp;Does 50 measure in High res mode
 5. Calculate the gain from the peak to peak amplitude in V/V and dB.
 6. Fits a sin to each channel and again calculate the gain in V/V and dB.
 It also calculate the phase in 3 different ways:
@@ -36,3 +36,18 @@ And A1,B1,C1,D1,A2,B2,C2 and D2, which are the fitted sin's parameter. the 1s fo
 ```math
 f(x) = A \cdot sin(Bx + C) + D 
 ```
+
+## How to use
+
+Run the script with ` python CodeBodePlotScope.py `
+
+- Enter the scope's ip
+- Enter the scope's port
+- Enter the generator's port
+- Enter the Input amplitude you want (in Vpp, in scientific notation)
+- Enter the start frequency in Hz
+- Enter the end frequency in Hz
+- Enter the number of points
+- Enter a guess for the ch1 scale in V/div in scientific notation ( The scale you think the measure should start at, the whole signal should fit inside the scope's view (8div) but it shouldn't be too small else you'll loose precision)
+- Enter a guess for the ch2 scale in V/div in scientific notation ( The scale you think the measure should start at, the whole signal should fit inside the scope's view (8div) but it shouldn't be too small else you'll loose precision)
+- Enter `log` for a logarithmic distribution of points, `lin` for a linear (Case sensitive input, defaults to linear)
