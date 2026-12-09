@@ -15,7 +15,7 @@ It also calculate the phase in 3 different ways:
 
 - p1: using the transfer function calculated from the measures with math i barely understand from a website someone sent me [https://www.f-legrand.fr/scidoc/docmml/sciphys/caneurosmart/pybode/pybode.html](https://www.f-legrand.fr/scidoc/docmml/sciphys/caneurosmart/pybode/pybode.html)
 - p2: using the fitted sins from before, calculating the deltas between them
-- p3: using the dot product where $$ CH1 \dot CH2 = CH1 \cdot CH2 \cdot cos(\phi) => \phi = arccos(\frac{CH1 \dot CH2}{CH1 \cdot Ch2})$$
+- p3: using the dot product where $CH1 \textbullet CH2 = CH1 \cdot CH2 \cdot cos(\phi) => \phi = arccos(\frac{CH1 \textbullet CH2}{CH1 \cdot CH2})$
 
 The 3 methods give similar results, the only major difference being the signs.\
 The phases are in rads\
@@ -28,5 +28,5 @@ The script outputs a csv with:
 And A1,B1,C1,D1,A2,B2,C2 and D2, which are the fitted sin's parameter. the 1s for ch1, the 2s for ch2 :
 
 ```math
-A * sin(Bx + C) + D 
+A \cdot sin(Bx + C) + D 
 ```
