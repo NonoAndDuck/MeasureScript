@@ -152,6 +152,6 @@ if __name__ == "__main__":
     print("Finished with success")
     instek.TurnOff()
     out = np.block([resulttime[:, np.newaxis],resultsimple[:, np.newaxis],resultsimpleVV[:, np.newaxis],resultfitted[:, np.newaxis],resultfittedVV[:, np.newaxis],resultphase1[:, np.newaxis],resultphase2[:, np.newaxis],resultphase3[:, np.newaxis],resultch1ptp[:, np.newaxis],resultch2ptp[:, np.newaxis],resultch1A[:, np.newaxis],resultch1B[:, np.newaxis],resultch1C[:, np.newaxis],resultch1D[:, np.newaxis],resultch2A[:, np.newaxis],resultch2B[:, np.newaxis],resultch2C[:, np.newaxis],resultch2D[:, np.newaxis]]) # From https://numpy.org/numpy-tutorials/save-load-arrays/
-    np.savetxt("output.csv", X=out, header="freq, simple, fitted, p1, p2, p3", delimiter=",")
+    np.savetxt("output.csv", X=out, header="freq, simple, simpleVV, fitted, fittedVV, p1, p2, p3, ch1ptp, ch2ptp, A1, B1, C1, D1, A2, B2, C2, D2", delimiter=",")
     tek.instr.close()
     instek.port.close()
