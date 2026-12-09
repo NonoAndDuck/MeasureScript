@@ -8,7 +8,7 @@ The output to the scope's CH2
 
 1. The script first initialize the instrument.
 2. Then it calculate the range of points, either linear or logarithm (log means evenly spaced points over the logarithmic axis)
-3. The for each point:\
+3. Then for each point:\
 &emsp;Sets the frequency\
 &emsp;Get it from the generator to make sure\
 &emsp;Does 1 measure\
@@ -38,6 +38,12 @@ f(x) = A \cdot sin(Bx + C) + D
 ```
 
 ## How to use
+
+Install the function generator's driver (only on windows)
+
+Run `python -m pip install numpy pyserial scipy`
+
+Connect the function generator to the pc with USB, the scope has to be on the same lan as the pc.
 
 Run the script with ` python CodeBodePlotScope.py `
 
