@@ -6,27 +6,33 @@ The output to the scope's CH2
 
 ## How
 
-The script first initialize the instrument.
-Then it calculate the range of points, either linear or logarithm (log means evenly spaced points over the logarithmic axis)
-The it iterates over each frequency, does 1 measure, ajust the scale of each channel from the measure, then does 50 measure in High res mode.
-Then it calculate the gain from the peak to peak amplitude in V/V and dB.
-Then it fits a sin to each channel and again calculate the gain in V/V and dB.
+1. The script first initialize the instrument.
+2. Then it calculate the range of points, either linear or logarithm (log means evenly spaced points over the logarithmic axis)
+3. The for each point:\
+&emsp;Sets the frequency\
+&emsp;Get it from the generator to make sure\
+&emsp;Does 1 measure\
+&emsp;Ajust the scale of each channel from the measure\
+&emsp;Does 50 measure in High res mode\
+5. Calculate the gain from the peak to peak amplitude in V/V and dB.
+6. Fits a sin to each channel and again calculate the gain in V/V and dB.
 It also calculate the phase in 3 different ways:
 
 - p1: using the transfer function calculated from the measures with math i barely understand from a website someone sent me [https://www.f-legrand.fr/scidoc/docmml/sciphys/caneurosmart/pybode/pybode.html](https://www.f-legrand.fr/scidoc/docmml/sciphys/caneurosmart/pybode/pybode.html)
 - p2: using the fitted sins from before, calculating the deltas between them
 - p3: using the dot product where $CH1 \textbullet CH2 = CH1 \cdot CH2 \cdot cos(\phi) => \phi = arccos(\frac{CH1 \textbullet CH2}{CH1 \cdot CH2})$
 
-The 3 methods give similar results, the only major difference being the signs.\
-The phases are in rads\
+The 3 methods give similar results, the only major difference being the signs.
+
 The script outputs a csv with:
 
 | time | simple | simpleVV | fitted | fittedVV | p1 | p2 | p3 | ch1ptp | ch2ptp |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|the frequency|the ptp gain in dB|in V/V|the gain from the fitted sin in dB| in V/V|phase|phase|phase| The amplitude in Vpp of CH1 | The amplitude in Vpp of CH2
+|the frequency|the ptp gain in dB|in V/V|the gain from the fitted sin in dB| in V/V|phase|phase|phase| The amplitude in Vpp of CH1 | The amplitude in Vpp of CH2 |
 
+The phases are in rads\
 And A1,B1,C1,D1,A2,B2,C2 and D2, which are the fitted sin's parameter. the 1s for ch1, the 2s for ch2 :
 
 ```math
-A \cdot sin(Bx + C) + D 
+f(x) = A \cdot sin(Bx + C) + D 
 ```
